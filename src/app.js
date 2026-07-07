@@ -824,7 +824,7 @@ function renderGate() {
         }
       </div>
       <div class="gate-fog" aria-hidden="true"></div>
-      ${renderSiteFooter(wing.id)}
+      ${renderSiteFooter()}
     </section>
   `;
 }
