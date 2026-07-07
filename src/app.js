@@ -707,7 +707,7 @@ function setSeo(title, description) {
 }
 
 function renderSiteFooter(currentWingId = null) {
-  const canShowWingNav = state.access && !state.nameRequired;
+  const canShowWingNav = Boolean(currentWingId) && state.access && !state.nameRequired;
   return `
     <footer class="site-footer">
       ${
