@@ -1,9 +1,22 @@
 import { MODULE_CONTENT } from "./content.js";
 
+// GitHub Pages serves project sites from /becominghumanagain. Keep localhost
+// behavior at root while preserving working public URLs under the repo path.
+const PUBLIC_BASE_PATH = "/becominghumanagain";
+const BASE_PATH =
+  window.location.pathname === PUBLIC_BASE_PATH ||
+  window.location.pathname.startsWith(`${PUBLIC_BASE_PATH}/`)
+    ? PUBLIC_BASE_PATH
+    : "";
+
+function withBasePath(path) {
+  return `${BASE_PATH}${path}`;
+}
+
 // Replace or add visual assets in /assets and update these paths.
 const ASSETS = {
-  lobby: "/assets/lobby-background.jpg",
-  gate: "/assets/gate-door.jpg",
+  lobby: withBasePath("/assets/lobby-background.jpg"),
+  gate: withBasePath("/assets/gate-door.jpg"),
 };
 
 // Demo-only password logic. For real private or paid material, replace this
@@ -649,8 +662,12 @@ function slugify(value) {
 }
 
 function normalizePath(path) {
-  if (!path || path === "/index.html") return "/";
-  return path.endsWith("/") && path.length > 1 ? path.slice(0, -1) : path;
+  let normalized = path || "/";
+  if (BASE_PATH && (normalized === BASE_PATH || normalized.startsWith(`${BASE_PATH}/`))) {
+    normalized = normalized.slice(BASE_PATH.length) || "/";
+  }
+  if (normalized === "/index.html") return "/";
+  return normalized.endsWith("/") && normalized.length > 1 ? normalized.slice(0, -1) : normalized;
 }
 
 function escapeHtml(value) {
@@ -722,7 +739,7 @@ function renderSiteFooter(currentWingId = null) {
 
 function navigate(path) {
   const normalized = normalizePath(path);
-  history.pushState({}, "", normalized);
+  history.pushState({}, "", withBasePath(normalized));
   state.route = normalized;
   state.activeTopic = null;
   state.mapOpen = false;
@@ -1318,7 +1335,7 @@ function bindEvents() {
       state.selectedWing = null;
       state.gateStatus = "idle";
       state.gateMessage = "";
-      history.pushState({}, "", "/");
+      history.pushState({}, "", withBasePath("/"));
       soundLab.disable();
       state.soundOn = false;
       render();
